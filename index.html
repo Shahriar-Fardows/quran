@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>আল-কুরআন প্রো | Modern Edition</title>
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Hind+Siliguri:wght@600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary: #004d40;
+            --gold: #d4af37;
+            --bg: #fdfaf1;
+            --card: #ffffff;
+            --text: #1a1a1a;
+            --active: #fff9c4;
+            --border: rgba(0,0,0,0.08);
+        }
+
+        .dark-mode {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f1f5f9;
+            --primary: #10b981;
+            --active: #1e3a8a;
+            --gold: #fbbf24;
+            --border: rgba(255,255,255,0.1);
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            font-family: 'Hind Siliguri', sans-serif;
+            margin: 0;
+            transition: 0.3s;
+        }
+
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 15px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky; top: 0; z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        /* Instruction Bar */
+        .instruction-bar {
+            background: var(--gold);
+            color: white;
+            text-align: center;
+            padding: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+
+        .desktop-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .container { 
+            width: 100%; 
+            max-width: 1000px; 
+            margin: 0 auto; 
+            min-height: 100vh;
+        }
+
+        .quran-display {
+            background: var(--card);
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .ayah-box {
+            padding: 20px 10px;
+            cursor: pointer;
+            transition: 0.2s;
+            text-align: right;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .ayah-box:hover { background: rgba(184, 134, 11, 0.03); }
+
+        .ayah-box.playing {
+            background-color: var(--active);
+        }
+
+        .arabic {
+            font-family: 'Amiri', serif;
+            line-height: 3;
+            direction: rtl;
+            display: block;
+            color: var(--text);
+            text-align: right;
+        }
+
+        @media (min-width: 1024px) {
+            .arabic { font-size: 38px; }
+            .bottom-nav { display: none; }
+            .quran-display { box-shadow: 0 0 50px rgba(0,0,0,0.05); }
+        }
+
+        @media (max-width: 1023px) {
+            header { padding: 15px; justify-content: center; }
+            header h1 { font-size: 18px; }
+            .desktop-controls { display: none; }
+            .arabic { font-size: 26px; }
+            .quran-display { padding: 15px; border: none; }
+            .bottom-nav {
+                position: fixed; bottom: 0; width: 100%;
+                background: var(--card);
+                border-top: 2px solid var(--gold);
+                padding: 15px;
+                box-sizing: border-box;
+                z-index: 1001;
+                box-shadow: 0 -5px 20px rgba(0,0,0,0.1);
+            }
+            body { padding-bottom: 160px; }
+        }
+
+        select {
+            padding: 10px 15px; border-radius: 10px;
+            border: 1px solid var(--gold); font-size: 16px;
+            background: var(--card); color: var(--text); font-weight: 600;
+            outline: none; min-width: 200px;
+        }
+
+        .nav-btn {
+            background: var(--primary); color: white; border: none;
+            padding: 10px 18px; border-radius: 8px;
+            font-weight: bold; cursor: pointer; font-size: 14px;
+            transition: 0.2s;
+        }
+
+        .btn-active { background: var(--gold) !important; }
+        #audioPlayer { display: none; }
+
+        .mobile-btns {
+            display: flex; gap: 10px; margin-top: 15px;
+        }
+        .mobile-btns button { flex: 1; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AL-QURAN PRO</h1>
+    <div class="desktop-controls">
+        <select id="surahSelectDesktop" onchange="syncAndFetch(this.value)">
+            <option>সূরা লোড হচ্ছে...</option>
+        </select>
+        <button class="nav-btn" onclick="toggleAutoPlay()" id="autoBtnDesktop">🔄 অটো প্লে</button>
+        <button class="nav-btn" onclick="toggleDarkMode()">🌓 ডার্ক মোড</button>
+    </div>
+</header>
+
+<div class="instruction-bar">
+    📢 তিলাওয়াত শুনতে আয়াতের ওপর ক্লিক করুন
+</div>
+
+<div class="container">
+    <div class="quran-display" id="quranDisplay">
+        <div style="text-align:center; padding: 100px 20px; opacity: 0.5;">
+            <h2 style="font-family:'Amiri'; font-size:40px; direction: rtl;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</h2>
+            <p>শুরু করতে সূরা নির্বাচন করুন</p>
+        </div>
+    </div>
+</div>
+
+<div class="bottom-nav">
+    <select id="surahSelectMobile" style="width: 100%;" onchange="syncAndFetch(this.value)">
+        <option>সূরা লোড হচ্ছে...</option>
+    </select>
+    <div class="mobile-btns">
+        <button class="nav-btn" onclick="toggleAutoPlay()" id="autoBtnMobile">🔄 অটো প্লে</button>
+        <button class="nav-btn" onclick="toggleDarkMode()">🌓 ডার্ক মোড</button>
+    </div>
+</div>
+
+<audio id="audioPlayer"></audio>
+
+<script>
+    let db, ayahList = [], isAutoPlay = false, currentIdx = -1;
+    const player = document.getElementById('audioPlayer');
+
+    const dbReq = indexedDB.open("QuranFinalDB_V6", 1);
+    dbReq.onupgradeneeded = e => e.target.result.createObjectStore("surahs", { keyPath: "id" });
+    dbReq.onsuccess = e => { db = e.target.result; init(); };
+
+    async function init() {
+        try {
+            const res = await fetch('https://api.alquran.cloud/v1/surah');
+            const data = await res.json();
+            populateSelects(data.data);
+            autoSyncAll(data.data);
+        } catch(e) {
+            const cache = localStorage.getItem('surah_list_v5');
+            if(cache) populateSelects(JSON.parse(cache));
+        }
+    }
+
+    function populateSelects(list) {
+        localStorage.setItem('surah_list_v5', JSON.stringify(list));
+        const html = list.map(s => `<option value="${s.number}">${s.number}. ${s.name} (${s.englishName})</option>`).join('');
+        document.getElementById('surahSelectDesktop').innerHTML = html;
+        document.getElementById('surahSelectMobile').innerHTML = html;
+        fetchSurah(1); 
+    }
+
+    function syncAndFetch(val) {
+        document.getElementById('surahSelectDesktop').value = val;
+        document.getElementById('surahSelectMobile').value = val;
+        fetchSurah(val);
+    }
+
+    async function autoSyncAll(list) {
+        if(!navigator.onLine) return;
+        for(let s of list) {
+            const tx = db.transaction("surahs", "readonly");
+            const hasData = await new Promise(r => {
+                const req = tx.objectStore("surahs").get(s.number.toString());
+                req.onsuccess = () => r(req.result);
+            });
+            if(!hasData) {
+                try {
+                    const [ar, au] = await Promise.all([
+                        fetch(`https://api.alquran.cloud/v1/surah/${s.number}`),
+                        fetch(`https://api.alquran.cloud/v1/surah/${s.number}/ar.alafasy`)
+                    ]);
+                    const data = { ar: (await ar.json()).data, au: (await au.json()).data };
+                    const saveTx = db.transaction("surahs", "readwrite");
+                    saveTx.objectStore("surahs").put({ id: s.number.toString(), data: data });
+                } catch(e) {}
+            }
+        }
+    }
+
+    async function fetchSurah(id) {
+        const tx = db.transaction("surahs", "readonly");
+        const getReq = tx.objectStore("surahs").get(id.toString());
+        getReq.onsuccess = async () => {
+            if(getReq.result) renderSurah(getReq.result.data);
+            else if(navigator.onLine) {
+                const [ar, au] = await Promise.all([
+                    fetch(`https://api.alquran.cloud/v1/surah/${id}`),
+                    fetch(`https://api.alquran.cloud/v1/surah/${id}/ar.alafasy`)
+                ]);
+                renderSurah({ ar: (await ar.json()).data, au: (await au.json()).data });
+            }
+        };
+    }
+
+    function renderSurah(data) {
+        ayahList = data.au.ayahs;
+        let html = `<div style="text-align:right; padding-bottom:30px; border-bottom: 1px solid var(--border);">
+            <h2 style="color:var(--gold); margin:0; font-size: 28px; direction: rtl;">${data.ar.name}</h2>
+            <p style="opacity:0.6; font-size: 14px; margin-top: 5px; text-align: left;">${data.ar.englishNameTranslation} • ${data.ar.revelationType}</p>
+        </div>`;
+
+        data.ar.ayahs.forEach((ayah, i) => {
+            let txt = ayah.text;
+            if(i===0 && data.ar.number != 1 && txt.includes("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ")) {
+                txt = txt.replace("بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ", "");
+                html += `<div style="text-align:center; font-family:'Amiri'; font-size:32px; margin:30px 0;">بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ</div>`;
+            }
+            html += `<div class="ayah-box" id="ayah-${i}" onclick="playAyah(${i})">
+                <span class="arabic">${txt}</span>
+            </div>`;
+        });
+        document.getElementById('quranDisplay').innerHTML = html;
+        window.scrollTo({top: 0, behavior: 'smooth'});
+    }
+
+    function playAyah(i) {
+        currentIdx = i;
+        document.querySelectorAll('.ayah-box').forEach(b => b.classList.remove('playing'));
+        const active = document.getElementById(`ayah-${i}`);
+        active.classList.add('playing');
+        active.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        player.src = ayahList[i].audio;
+        player.play();
+    }
+
+    player.onended = () => { if(isAutoPlay && currentIdx < ayahList.length - 1) playAyah(currentIdx + 1); };
+    function toggleAutoPlay() { 
+        isAutoPlay = !isAutoPlay; 
+        document.getElementById('autoBtnDesktop').classList.toggle('btn-active');
+        document.getElementById('autoBtnMobile').classList.toggle('btn-active');
+    }
+    function toggleDarkMode() { document.body.classList.toggle('dark-mode'); }
+</script>
+</body>
+</html>

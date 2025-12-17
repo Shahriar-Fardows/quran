@@ -1,0 +1,9 @@
+{
+  "name": "Al-Quran Pro Offline",
+  "short_name": "QuranPro",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#004d40",
+  "theme_color": "#004d40",
+  "icons": [{ "src": "https://cdn-icons-png.flaticon.com/512/2904/2904841.png", "sizes": "512x512", "type": "image/png" }]
+}
